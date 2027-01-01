@@ -228,6 +228,19 @@ describe("UmiTime (strict spec)", () => {
     expect(UmiTime.parse("U000:000S3/8+0").longitude.uncertainty).toBe(0.5);
   });
 
+  test("bounds a refinement by a segment narrower than one umi", () => {
+    const { longitude } = UmiTime.parse("U000:000S0/1000+0");
+    expect(longitude.value).toBeCloseTo(0.18, 12);
+    expect(longitude.uncertainty).toBeCloseTo(0.18, 12);
+  });
+
+  test("ends the final refinement at the fractional segment boundary", () => {
+    const { value, uncertainty } = UmiTime.parse("U180:000S3/7+51").longitude;
+    expect(180 + value - uncertainty).toBeCloseTo(1080 / 7 + 51, 12);
+    expect(180 + value + uncertainty).toBeCloseTo(1440 / 7, 12);
+    expect(() => UmiTime.parse("U180:000S3/7+52")).toThrow(ParseError);
+  });
+
   test("round‑trips date-bearing canonical formats (full UTC)", () => {
     for (const fmt of DATE_FORMATS) {
       const s = umi.format(fmt);

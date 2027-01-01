@@ -501,14 +501,13 @@ export class UmiTime {
 
       if (segment) {
         const { index, total } = segment;
-        const segmentWidth = 360 / total;
-        if (refinement !== undefined) {
-          width = 1;
-          midpoint = index * segmentWidth + refinement + width / 2;
-        } else {
-          width = segmentWidth;
-          midpoint = index * width + width / 2;
-        }
+        const start = (index * 360) / total;
+        const end = ((index + 1) * 360) / total;
+        const lower = start + (refinement ?? 0);
+        // The final refinement can cover only a fraction of one umi.
+        const upper = refinement === undefined ? end : Math.min(lower + 1, end);
+        width = upper - lower;
+        midpoint = lower + width / 2;
       } else if (phase !== undefined) {
         const phaseWidth = 15;
         if (refinement !== undefined) {
